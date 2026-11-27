@@ -9,13 +9,12 @@ Sistem booking slot bimbingan dengan nomor antrean otomatis + catatan hasil bimb
 
 | Nama | NIM | Jobdesk | Endpoint / Halaman |
 |---|---|---|---|
-| Anggota 1 | H1H0240xx | Autentikasi + middleware | `/api/auth/*`, halaman login & register |
-| Anggota 2 | H1H0240xx | CRUD Dosen | `/api/dosen`, halaman Dosen |
-| Anggota 3 | H1H0240xx | CRUD Slot | `/api/slots`, halaman Slot |
-| Anggota 4 | H1H0240xx | CRUD Booking + catatan | `/api/bookings`, halaman Booking/Dashboard |
-| Bersama | — | Integrasi + deployment + README | — |
+| Anggota 1 | H1H0240xx | CRUD Dosen | `/api/dosen`, halaman Dosen |
+| Anggota 2 | H1H0240xx | CRUD Slot | `/api/slots`, halaman Slot |
+| Anggota 3 | H1H0240xx | CRUD Booking + catatan | `/api/bookings`, halaman Booking/Dashboard |
+| Bersama | — | Autentikasi + deployment + integrasi + README | `/api/auth/*`, halaman login & register |
 
-> Untuk 3 orang: masing-masing 1 CRUD, auth + deploy dibagi bertiga. Ganti tabel di atas sesuai kelompokmu. Setiap anggota wajib commit dari akun GitHub sendiri.
+> Kelompok ini 3 orang: masing-masing pegang 1 CRUD, autentikasi + deployment + integrasi dikerjakan bersama. Ganti nama dan NIM di atas dengan data asli. Setiap anggota wajib commit dari akun GitHub sendiri.
 
 ## Teknologi
 
