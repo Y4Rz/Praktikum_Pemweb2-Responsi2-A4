@@ -1,0 +1,87 @@
+openapi: 3.0.3
+info:
+  title: SiapKonsul API
+  version: 1.0.0
+  description: Booking bimbingan dosen — Go Fiber v3
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/status:
+    get:
+      summary: Cek hidup
+      responses:
+        '200': { description: OK }
+  /api/auth/register:
+    post:
+      summary: Register mahasiswa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nama, email, password]
+              properties:
+                nama: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                nim: { type: string }
+      responses:
+        '201': { description: Created }
+        '422': { description: Validasi gagal }
+  /api/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: OK dengan token JWT }
+  /api/dosen:
+    get:
+      summary: List dosen (pagination + search)
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Buat dosen (admin)
+      security: [{ bearer: [] }]
+      responses:
+        '201': { description: Created }
+        '403': { description: Forbidden }
+  /api/slots:
+    get:
+      summary: List slot dengan preload dosen
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Buat slot (dosen, admin)
+      security: [{ bearer: [] }]
+      responses:
+        '201': { description: Created }
+  /api/bookings:
+    get:
+      summary: List booking dengan preload slot+dosen+mahasiswa
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Booking slot (mahasiswa)
+      security: [{ bearer: [] }]
+      responses:
+        '201': { description: Created }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

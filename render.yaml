@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: siapkonsul-backend
+    env: go
+    buildCommand: cd backend && go build -o /tmp/server ./cmd/api
+    startCommand: /tmp/server
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: DB_DRIVER
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: GO_VERSION
+        value: 1.23.0

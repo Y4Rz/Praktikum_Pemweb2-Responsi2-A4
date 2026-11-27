@@ -1,0 +1,4 @@
+.env
+*.db
+siapkonsul.db
+backend/siapkonsul.db
