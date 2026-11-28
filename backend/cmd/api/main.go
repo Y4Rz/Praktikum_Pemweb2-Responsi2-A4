@@ -47,16 +47,20 @@ func seedAccounts(db *gorm.DB) {
 		db.Create(&u)
 		return u
 	}
-	mk("Admin SiapKonsul", "admin@siapkonsul.id", "admin123", "admin", "-")
+	admin := mk("Admin SiapKonsul", "admin@siapkonsul.id", "admin123", "admin", "-")
 	dosenUser := mk("Dr. Budi Santoso", "dosen@siapkonsul.id", "dosen123", "dosen", "198001012000")
 	mk("Mahasiswa Demo", "mhs@siapkonsul.id", "mhs12345", "mahasiswa", "H1H024001")
 
+	// profil dosen default
 	var cnt int64
 	db.Model(&model.Dosen{}).Count(&cnt)
 	if cnt == 0 {
 		db.Create(&model.Dosen{UserID: &dosenUser.ID, NIP: "198001012000", Nama: "Dr. Budi Santoso", Jurusan: "Teknik Komputer", Ruangan: "R-204", Minat: "Skripsi, IoT, Web"})
 		db.Create(&model.Dosen{NIP: "198205102005", Nama: "Dr. Siti Aminah", Jurusan: "Informatika", Ruangan: "R-101", Minat: "AI, Data Mining"})
 	}
+	_ = admin
+
+	// slot contoh jika kosong
 	db.Model(&model.Slot{}).Count(&cnt)
 	if cnt == 0 {
 		var d model.Dosen
