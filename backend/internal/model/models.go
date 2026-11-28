@@ -69,12 +69,14 @@ type LoginRequest struct {
 }
 
 type DosenRequest struct {
-	NIP     string `json:"nip" validate:"required,min=3,max=30"`
-	Nama    string `json:"nama" validate:"required,min=3,max=100"`
-	Jurusan string `json:"jurusan" validate:"omitempty,max=100"`
-	Ruangan string `json:"ruangan" validate:"omitempty,max=50"`
-	Minat   string `json:"minat" validate:"omitempty,max=255"`
-	UserID  *uint  `json:"user_id" validate:"omitempty"`
+	NIP      string `json:"nip" validate:"required,min=3,max=30"`
+	Nama     string `json:"nama" validate:"required,min=3,max=100"`
+	Jurusan  string `json:"jurusan" validate:"omitempty,max=100"`
+	Ruangan  string `json:"ruangan" validate:"omitempty,max=50"`
+	Minat    string `json:"minat" validate:"omitempty,max=255"`
+	UserID   *uint  `json:"user_id" validate:"omitempty"`
+	Email    string `json:"email" validate:"omitempty,email,max=100"`
+	Password string `json:"password" validate:"omitempty,min=8,max=72"`
 }
 
 type SlotRequest struct {
@@ -87,8 +89,23 @@ type SlotRequest struct {
 	Status     string `json:"status" validate:"omitempty,oneof=buka tutup"`
 }
 
+type SlotUpdateRequest struct {
+	DosenID    *uint   `json:"dosen_id" validate:"omitempty"`
+	Tanggal    string  `json:"tanggal" validate:"omitempty"`
+	JamMulai   string  `json:"jam_mulai" validate:"omitempty"`
+	JamSelesai string  `json:"jam_selesai" validate:"omitempty"`
+	Kuota      *int    `json:"kuota" validate:"omitempty,min=1,max=50"`
+	Lokasi     *string `json:"lokasi" validate:"omitempty,max=100"`
+	Status     string  `json:"status" validate:"omitempty,oneof=buka tutup"`
+}
+
 type BookingRequest struct {
 	SlotID    uint   `json:"slot_id" validate:"required"`
+	Topik     string `json:"topik" validate:"required,min=5,max=150"`
+	Deskripsi string `json:"deskripsi" validate:"omitempty,max=2000"`
+}
+
+type BookingUpdateRequest struct {
 	Topik     string `json:"topik" validate:"required,min=5,max=150"`
 	Deskripsi string `json:"deskripsi" validate:"omitempty,max=2000"`
 }

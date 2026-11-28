@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"log"
 
 	"github.com/gofiber/fiber/v3"
@@ -23,17 +24,51 @@ func main() {
 	seedAccounts(db)
 
 	app := fiber.New(fiber.Config{
-		ErrorHandler: func(c fiber.Ctx, err error) error {
-			code := fiber.StatusInternalServerError
-			if e, ok := err.(*fiber.Error); ok {
-				code = e.Code
-			}
-			return c.Status(code).JSON(fiber.Map{"sukses": false, "pesan": "Terjadi kesalahan"})
-		},
+		ErrorHandler: GlobalErrorHandler,
 	})
 	router.Setup(app, db, cfg)
 	log.Println("SiapKonsul jalan di port " + cfg.Port)
 	log.Fatal(app.Listen(":" + cfg.Port))
+}
+
+// GlobalErrorHandler meneruskan kode & pesan aman untuk fiber.Error, serta menyembunyikan detail error 500.
+func GlobalErrorHandler(c fiber.Ctx, err error) error {
+	var fe *fiber.Error
+	if errors.As(err, &fe) {
+		pesan := pesanAmanFiberError(fe)
+		return c.Status(fe.Code).JSON(fiber.Map{
+			"sukses": false,
+			"pesan":  pesan,
+		})
+	}
+	log.Printf("error internal [%s %s]: %v", c.Method(), c.Path(), err)
+	return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+		"sukses": false,
+		"pesan":  "Terjadi kesalahan pada server",
+	})
+}
+
+func pesanAmanFiberError(fe *fiber.Error) string {
+	switch fe.Code {
+	case fiber.StatusNotFound:
+		return "Endpoint tidak ditemukan"
+	case fiber.StatusMethodNotAllowed:
+		return "Metode HTTP tidak diizinkan"
+	case fiber.StatusBadRequest:
+		return "Permintaan tidak valid"
+	case fiber.StatusUnauthorized:
+		return "Unauthorized"
+	case fiber.StatusForbidden:
+		return "Forbidden"
+	default:
+		if fe.Code >= 500 {
+			return "Terjadi kesalahan pada server"
+		}
+		if fe.Message != "" {
+			return fe.Message
+		}
+		return "Permintaan gagal"
+	}
 }
 
 func seedAccounts(db *gorm.DB) {

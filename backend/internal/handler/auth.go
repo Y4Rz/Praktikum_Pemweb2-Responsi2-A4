@@ -1,15 +1,16 @@
 package handler
 
 import (
+	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
+	"siapkonsul-backend/internal/middleware"
 	"siapkonsul-backend/internal/model"
 	"siapkonsul-backend/internal/util"
-	"siapkonsul-backend/internal/middleware"
 )
 
 type AuthHandler struct {
@@ -23,15 +24,27 @@ func (h *AuthHandler) Register(c fiber.Ctx) error {
 	if err := c.Bind().JSON(&req); err != nil {
 		return util.Fail(c, "Input tidak valid", fiber.StatusBadRequest)
 	}
+	req.Nama = strings.TrimSpace(req.Nama)
+	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
+	req.NIM = strings.TrimSpace(req.NIM)
+
 	if ve := util.Validate(&req); ve != nil {
 		return util.Fail(c, "Validasi gagal", 422, ve)
 	}
 	var count int64
-	h.DB.Model(&model.User{}).Where("email = ?", req.Email).Count(&count)
-	if count > 0 {
-		return util.Fail(c, "Email sudah terdaftar", fiber.StatusBadRequest)
+	if err := h.DB.Model(&model.User{}).Where("LOWER(email) = LOWER(?)", req.Email).Count(&count).Error; err != nil {
+		return util.Fail(c, "Gagal memeriksa email", fiber.StatusInternalServerError)
 	}
-	hash, _ := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if count > 0 {
+		return util.Fail(c, "Email sudah terdaftar", fiber.StatusConflict, map[string]string{
+			"email": "email sudah terdaftar",
+		})
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return util.Fail(c, "Gagal memproses password", fiber.StatusInternalServerError)
+	}
+	// Registrasi publik selalu menetapkan role mahasiswa.
 	u := model.User{Nama: req.Nama, Email: req.Email, Password: string(hash), Role: "mahasiswa", NIM: req.NIM}
 	if err := h.DB.Create(&u).Error; err != nil {
 		return util.Fail(c, "Gagal registrasi", fiber.StatusInternalServerError)
@@ -44,11 +57,12 @@ func (h *AuthHandler) Login(c fiber.Ctx) error {
 	if err := c.Bind().JSON(&req); err != nil {
 		return util.Fail(c, "Input tidak valid", fiber.StatusBadRequest)
 	}
+	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
 	if ve := util.Validate(&req); ve != nil {
 		return util.Fail(c, "Validasi gagal", 422, ve)
 	}
 	var u model.User
-	if err := h.DB.Where("email = ?", req.Email).First(&u).Error; err != nil {
+	if err := h.DB.Where("LOWER(email) = LOWER(?)", req.Email).First(&u).Error; err != nil {
 		return util.Fail(c, "Email atau password salah", fiber.StatusUnauthorized)
 	}
 	if err := bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(req.Password)); err != nil {

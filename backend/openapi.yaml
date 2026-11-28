@@ -2,18 +2,18 @@ openapi: 3.0.3
 info:
   title: SiapKonsul API
   version: 1.0.0
-  description: Booking bimbingan dosen — Go Fiber v3
+  description: Sistem booking slot bimbingan dosen dengan nomor antrean otomatis — Go Fiber v3
 servers:
   - url: http://localhost:3000
 paths:
   /api/status:
     get:
-      summary: Cek hidup
+      summary: Cek status API aktif
       responses:
-        '200': { description: OK }
+        '200': { description: API aktif }
   /api/auth/register:
     post:
-      summary: Register mahasiswa
+      summary: Registrasi mahasiswa baru (role selalu mahasiswa)
       requestBody:
         required: true
         content:
@@ -22,16 +22,17 @@ paths:
               type: object
               required: [nama, email, password]
               properties:
-                nama: { type: string }
+                nama: { type: string, minLength: 3, maxLength: 100 }
                 email: { type: string, format: email }
-                password: { type: string, minLength: 8 }
-                nim: { type: string }
+                password: { type: string, minLength: 8, maxLength: 72 }
+                nim: { type: string, maxLength: 30 }
       responses:
-        '201': { description: Created }
+        '201': { description: Registrasi berhasil }
+        '409': { description: Email sudah terdaftar }
         '422': { description: Validasi gagal }
   /api/auth/login:
     post:
-      summary: Login
+      summary: Login untuk mendapatkan token JWT (rate limited)
       requestBody:
         required: true
         content:
@@ -40,45 +41,264 @@ paths:
               type: object
               required: [email, password]
               properties:
-                email: { type: string }
+                email: { type: string, format: email }
                 password: { type: string }
       responses:
-        '200': { description: OK dengan token JWT }
+        '200': { description: Login berhasil dengan JWT }
+        '401': { description: Email atau password salah }
+        '422': { description: Validasi gagal }
+        '429': { description: Terlalu banyak percobaan login }
+  /api/auth/profil:
+    get:
+      summary: Profil pengguna login
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: Profil pengguna }
+        '401': { description: Token tidak valid }
+  /api/auth/logout:
+    post:
+      summary: Logout (hapus token di client)
+      security: [{ bearer: [] }]
+      responses:
+        '200': { description: Logout berhasil }
   /api/dosen:
     get:
-      summary: List dosen (pagination + search)
+      summary: Daftar dosen (search case-insensitive + pagination)
+      security: [{ bearer: [] }]
       parameters:
         - { name: search, in: query, schema: { type: string } }
-        - { name: page, in: query, schema: { type: integer } }
-        - { name: limit, in: query, schema: { type: integer } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 10 } }
       responses:
-        '200': { description: OK }
+        '200': { description: Daftar dosen }
+        '401': { description: Unauthorized }
     post:
-      summary: Buat dosen (admin)
+      summary: Tambah dosen (admin; opsional buat akun user dosen via email+password)
       security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nip, nama]
+              properties:
+                nip: { type: string }
+                nama: { type: string }
+                jurusan: { type: string }
+                ruangan: { type: string }
+                minat: { type: string }
+                user_id: { type: integer }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
       responses:
-        '201': { description: Created }
+        '201': { description: Dosen dibuat }
         '403': { description: Forbidden }
+        '409': { description: NIP atau email duplikat }
+        '422': { description: Validasi gagal }
+  /api/dosen/{id}:
+    get:
+      summary: Detail dosen
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Detail dosen }
+        '404': { description: Dosen tidak ditemukan }
+    put:
+      summary: Ubah data dosen (admin)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Dosen diperbarui }
+        '403': { description: Forbidden }
+        '404': { description: Dosen tidak ditemukan }
+        '409': { description: NIP duplikat }
+        '422': { description: Validasi gagal }
+    delete:
+      summary: Hapus dosen (admin; ditolak 409 jika masih punya slot)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Dosen dihapus }
+        '403': { description: Forbidden }
+        '404': { description: Dosen tidak ditemukan }
+        '409': { description: Dosen masih memiliki slot bimbingan }
   /api/slots:
     get:
-      summary: List slot dengan preload dosen
-      responses:
-        '200': { description: OK }
-    post:
-      summary: Buat slot (dosen, admin)
+      summary: Daftar slot bimbingan (filter + search + pagination + preload dosen)
       security: [{ bearer: [] }]
+      parameters:
+        - { name: tanggal, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [buka, tutup] } }
+        - { name: dosen_id, in: query, schema: { type: integer } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 10 } }
       responses:
-        '201': { description: Created }
+        '200': { description: Daftar slot }
+    post:
+      summary: Buat slot bimbingan (dosen/admin)
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tanggal, jam_mulai, jam_selesai, kuota]
+              properties:
+                dosen_id: { type: integer }
+                tanggal: { type: string, example: "2026-12-01" }
+                jam_mulai: { type: string, example: "10:00" }
+                jam_selesai: { type: string, example: "12:00" }
+                kuota: { type: integer, minimum: 1, maximum: 50 }
+                lokasi: { type: string }
+                status: { type: string, enum: [buka, tutup] }
+      responses:
+        '201': { description: Slot dibuat }
+        '403': { description: Forbidden }
+        '422': { description: Validasi gagal }
+  /api/slots/{id}:
+    get:
+      summary: Detail slot
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Detail slot }
+        '404': { description: Slot tidak ditemukan }
+    put:
+      summary: Ubah slot (pemilik dosen atau admin, validasi sama dengan create)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Slot diperbarui }
+        '403': { description: Forbidden }
+        '404': { description: Slot tidak ditemukan }
+        '422': { description: Validasi gagal }
+    delete:
+      summary: Hapus slot (pemilik dosen atau admin; 409 jika punya booking aktif)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Slot dihapus }
+        '403': { description: Forbidden }
+        '404': { description: Slot tidak ditemukan }
+        '409': { description: Slot masih memiliki booking aktif }
   /api/bookings:
     get:
-      summary: List booking dengan preload slot+dosen+mahasiswa
-      responses:
-        '200': { description: OK }
-    post:
-      summary: Booking slot (mahasiswa)
+      summary: Daftar booking sesuai role + pagination + preload
       security: [{ bearer: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [menunggu, disetujui, ditolak, selesai, dibatalkan] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 10 } }
       responses:
-        '201': { description: Created }
+        '200': { description: Daftar booking }
+    post:
+      summary: Buat booking baru dalam transaksi DB (mahasiswa, admin)
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slot_id, topik]
+              properties:
+                slot_id: { type: integer }
+                topik: { type: string, minLength: 5, maxLength: 150 }
+                deskripsi: { type: string, maxLength: 2000 }
+      responses:
+        '201': { description: Booking dibuat dengan nomor antrean }
+        '404': { description: Slot tidak ditemukan }
+        '409': { description: Duplikat booking aktif }
+        '422': { description: Slot tutup/penuh/lewat atau validasi gagal }
+  /api/bookings/{id}:
+    get:
+      summary: Detail booking (pemilik mahasiswa, dosen pemilik slot, atau admin)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Detail booking }
+        '403': { description: Forbidden }
+        '404': { description: Booking tidak ditemukan }
+    put:
+      summary: Ubah topik/deskripsi booking (pemilik/admin, hanya saat status menunggu)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [topik]
+              properties:
+                topik: { type: string, minLength: 5, maxLength: 150 }
+                deskripsi: { type: string }
+      responses:
+        '200': { description: Booking diperbarui }
+        '403': { description: Forbidden }
+        '404': { description: Booking tidak ditemukan }
+        '422': { description: Status bukan menunggu atau validasi gagal }
+    delete:
+      summary: Batalkan booking (mahasiswa/dosen mengubah status ke dibatalkan; admin menghapus; kuota kembali sekali)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Booking dibatalkan }
+        '403': { description: Forbidden }
+        '404': { description: Booking tidak ditemukan }
+        '422': { description: Booking sudah berstatus akhir }
+  /api/bookings/{id}/status:
+    put:
+      summary: Ubah status booking sesuai aturan transisi (dosen pemilik slot atau admin)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [disetujui, ditolak, selesai, dibatalkan] }
+      responses:
+        '200': { description: Status diperbarui }
+        '403': { description: Forbidden }
+        '404': { description: Booking tidak ditemukan }
+        '422': { description: Transisi status tidak diizinkan }
+  /api/bookings/{id}/catatan:
+    put:
+      summary: Tulis catatan hasil bimbingan (dosen pemilik slot/admin; hanya saat disetujui -> otomatis selesai)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [catatan_dosen]
+              properties:
+                catatan_dosen: { type: string, minLength: 3 }
+      responses:
+        '200': { description: Catatan disimpan dan status menjadi selesai }
+        '403': { description: Forbidden }
+        '404': { description: Booking tidak ditemukan }
+        '422': { description: Status belum disetujui atau validasi gagal }
 components:
   securitySchemes:
     bearer:
