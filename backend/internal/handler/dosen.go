@@ -73,14 +73,10 @@ func (h *DosenHandler) Update(c fiber.Ctx) error {
 
 func (h *DosenHandler) Delete(c fiber.Ctx) error {
 	id := c.Params("id")
-	if err := h.DB.Delete(&model.Dosen{}, id).Error; err != nil {
-		return util.Fail(c, "Gagal menghapus", fiber.StatusInternalServerError)
+	var d model.Dosen
+	if err := h.DB.First(&d, id).Error; err != nil {
+		return util.Fail(c, "Dosen tidak ditemukan", fiber.StatusNotFound)
 	}
-	// RowsAffected check
-	var count int64
-	h.DB.Model(&model.Dosen{}).Where("id = ?", id).Count(&count)
-	if count > 0 {
-		// delete mungkin 0 rows
-	}
+	h.DB.Delete(&d)
 	return util.Success(c, "Dosen dihapus", nil)
 }
