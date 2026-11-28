@@ -14,31 +14,31 @@ type User struct {
 }
 
 type Dosen struct {
-	ID       uint      `json:"id" gorm:"primaryKey"`
-	UserID   *uint     `json:"user_id,omitempty"`
-	User     *User     `json:"user,omitempty" gorm:"foreignKey:UserID"`
-	NIP      string    `json:"nip" gorm:"size:30;uniqueIndex;not null;column:nip"`
-	Nama     string    `json:"nama" gorm:"size:100;not null"`
-	Jurusan  string    `json:"jurusan" gorm:"size:100"`
-	Ruangan  string    `json:"ruangan" gorm:"size:50"`
-	Minat    string    `json:"minat" gorm:"size:255"`
+	ID        uint      `json:"id" gorm:"primaryKey"`
+	UserID    *uint     `json:"user_id,omitempty"`
+	User      *User     `json:"user,omitempty" gorm:"foreignKey:UserID"`
+	NIP       string    `json:"nip" gorm:"size:30;uniqueIndex;not null;column:nip"`
+	Nama      string    `json:"nama" gorm:"size:100;not null"`
+	Jurusan   string    `json:"jurusan" gorm:"size:100"`
+	Ruangan   string    `json:"ruangan" gorm:"size:50"`
+	Minat     string    `json:"minat" gorm:"size:255"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type Slot struct {
-	ID        uint      `json:"id" gorm:"primaryKey"`
-	DosenID   uint      `json:"dosen_id"`
-	Dosen     Dosen     `json:"dosen" gorm:"foreignKey:DosenID"`
-	Tanggal   string    `json:"tanggal" gorm:"size:10;not null"` // YYYY-MM-DD
-	JamMulai  string    `json:"jam_mulai" gorm:"size:5;not null"` // HH:MM
-	JamSelesai string   `json:"jam_selesai" gorm:"size:5;not null"`
-	Kuota     int       `json:"kuota" gorm:"not null"`
-	Tersisa   int       `json:"tersisa" gorm:"not null"`
-	Lokasi    string    `json:"lokasi" gorm:"size:100"`
-	Status    string    `json:"status" gorm:"size:20;default:buka"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID         uint      `json:"id" gorm:"primaryKey"`
+	DosenID    uint      `json:"dosen_id"`
+	Dosen      Dosen     `json:"dosen" gorm:"foreignKey:DosenID"`
+	Tanggal    string    `json:"tanggal" gorm:"size:10;not null"`
+	JamMulai   string    `json:"jam_mulai" gorm:"size:5;not null"`
+	JamSelesai string    `json:"jam_selesai" gorm:"size:5;not null"`
+	Kuota      int       `json:"kuota" gorm:"not null"`
+	Tersisa    int       `json:"tersisa" gorm:"not null"`
+	Lokasi     string    `json:"lokasi" gorm:"size:100"`
+	Status     string    `json:"status" gorm:"size:20;default:buka"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 type Booking struct {
@@ -56,7 +56,6 @@ type Booking struct {
 	UpdatedAt    time.Time `json:"updated_at"`
 }
 
-// Request DTOs dengan validasi
 type RegisterRequest struct {
 	Nama     string `json:"nama" validate:"required,min=3,max=100"`
 	Email    string `json:"email" validate:"required,email"`
