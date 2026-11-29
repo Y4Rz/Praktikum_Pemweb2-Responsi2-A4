@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|---|
 | 1 | Muhammad Faizal Khabibi | H1H024003 | A | A | CRUD Dosen; API `/api/dosen`; halaman Dosen (`#/dosen`) | Belum tersedia |
 | 2 | Kaira Meilasya Nayada | H1H024020 | Belum diisi | Belum diisi | CRUD Booking dan catatan; API `/api/bookings`; halaman Booking (`#/bookings`) dan Dashboard | Belum tersedia |
-| 3 | Bahtiar Rizqi Efendy | H1H024006 | C | A | CRUD Slot; API `/api/slots`; halaman Slot (`#/slots`) | Belum tersedia |
+| 3 | Bahtiar Rizqi Efendy | H1H024006 | C | A | CRUD Slot; API `/api/slots`; halaman Slot (`#/slots`) | [VIDEO PENJELASAN CRUD SLOT](https://youtu.be/JOUSySvi104) |
 
 **Kontribusi bersama:** Autentikasi, integrasi frontend-backend, deployment, konfigurasi, dan dokumentasi README.
 
