@@ -399,8 +399,8 @@ Lakukan pengujian menggunakan browser incognito:
 ## 🔗 URL Deployment & Video Demonstrasi
 
 - **Repository GitHub:** Belum diisi
-- **Frontend (Vercel):** Belum diisi
-- **Backend (Render):** Belum diisi
+- **Frontend (Vercel):** [siapkonsul frontend](http://aa4.athafa.cloud/)
+- **Backend (Render):** [siapkonsul backend](https://web2.athafa.cloud:7800/apsess_C67DZm1QnmNByZrX8fhgYGfTtEH70tkA/files)
 - **Video Demonstrasi (YouTube):** Belum diisi
 
 Tautan deployment dan video demonstrasi dapat diperbarui setelah proses deployment serta perekaman selesai.
