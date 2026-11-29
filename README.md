@@ -1,4 +1,4 @@
-# SiapKonsul — Antrean & Booking Bimbingan Dosen
+# 🎓 SiapKonsul — Antrean & Booking Bimbingan Dosen
 
 Sistem booking slot bimbingan akademik dengan nomor antrean otomatis dan dokumentasi catatan hasil bimbingan.
 
