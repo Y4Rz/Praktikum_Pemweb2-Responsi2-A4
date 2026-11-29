@@ -14,7 +14,7 @@
 | No | Nama Lengkap | NIM | Shift Awal | Shift Akhir | Jobdesk / Kontribusi | Link Video Penjelasan |
 |---|---|---|---|---|---|---|
 | 1 | Muhammad Faizal Khabibi | H1H024003 | A | A | CRUD Dosen; API `/api/dosen`; halaman Dosen (`#/dosen`) | [VIDEO PENJELASAN CRUD DOSEN](https://youtu.be/IHt5KmBrsAc) |
-| 2 | Kaira Meilasya Nayada | H1H024020 | Belum diisi | Belum diisi | CRUD Booking dan catatan; API `/api/bookings`; halaman Booking (`#/bookings`) dan Dashboard | Belum tersedia |
+| 2 | Kaira Meilasya Nayada | H1H024020 | Belum diisi | Belum diisi | CRUD Booking dan catatan; API `/api/bookings`; halaman Booking (`#/bookings`) dan Dashboard | https://youtu.be/sktojfGUAIk |
 | 3 | Bahtiar Rizqi Efendy | H1H024006 | C | A | CRUD Slot; API `/api/slots`; halaman Slot (`#/slots`) | [VIDEO PENJELASAN CRUD SLOT](https://youtu.be/JOUSySvi104) |
 
 **Kontribusi bersama:** Autentikasi, integrasi frontend-backend, deployment, konfigurasi, dan dokumentasi README.
@@ -401,7 +401,7 @@ Lakukan pengujian menggunakan browser incognito:
 - **Repository GitHub:** [Repository Siapkonsul](https://github.com/Y4Rz/Praktikum_Pemweb2-Responsi2-A4)
 - **Frontend (Vercel):** [siapkonsul frontend](http://aa4.athafa.cloud/)
 - **Backend (Render):** [siapkonsul backend](https://web2.athafa.cloud:7800/apsess_C67DZm1QnmNByZrX8fhgYGfTtEH70tkA/files)
-- **Video Demonstrasi (YouTube):** Belum diisi
+- **Video Demonstrasi (YouTube):** (https://youtu.be/ruZPowRbWkA)
 
 Tautan deployment dan video demonstrasi dapat diperbarui setelah proses deployment serta perekaman selesai.
 
