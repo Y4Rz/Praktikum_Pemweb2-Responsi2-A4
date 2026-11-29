@@ -398,7 +398,7 @@ Lakukan pengujian menggunakan browser incognito:
 
 ## 🔗 URL Deployment & Video Demonstrasi
 
-- **Repository GitHub:** Belum diisi
+- **Repository GitHub:** [Repository Siapkonsul](https://github.com/Y4Rz/Praktikum_Pemweb2-Responsi2-A4)
 - **Frontend (Vercel):** [siapkonsul frontend](http://aa4.athafa.cloud/)
 - **Backend (Render):** [siapkonsul backend](https://web2.athafa.cloud:7800/apsess_C67DZm1QnmNByZrX8fhgYGfTtEH70tkA/files)
 - **Video Demonstrasi (YouTube):** Belum diisi
